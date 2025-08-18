@@ -1,5 +1,7 @@
 from django.contrib.auth.models import AbstractUser
 from django.db import models
+from django.db.models import JSONField
+
 
 class User(AbstractUser):
     # Стандартные поля (username, email, password, date_joined) наследуются автоматически.
@@ -17,73 +19,15 @@ class User(AbstractUser):
 
 
 class Vacancy(models.Model):
-    employer_id = models.ForeignKey(User,
-        on_delete=models.CASCADE,
-        related_name='vacancies',
-        verbose_name='Employer ID')  # Связь с работодателем
-    title = models.CharField(max_length==255, verbose_name='Title')  # Заголовок вакансии
-    description = models.TextField(verbose_name='Description')  # Описание вакансии
-    created_at = models.DateTimeField(auto_now_add=True, verbose_name='Created At')  # Дата создания
-    updated_at = models.DateTimeField(auto_now=True, verbose_name='Updated At')
-    is_active = models.BooleanField(default=True, verbose_name='Is Active')  # Активность вакансии
-
-    class Meta:
-        verbose_name = 'Vacancy'
-        verbose_name_plural = 'Vacancies'
-
-
-from django.contrib.auth.models import AbstractUser
-from django.db import models
-from django.contrib.postgres.fields import JSONField
-
-class User(AbstractUser):
-    # Стандартные поля (username, email, password, date_joined) наследуются автоматически.
-    # password хранится как хэш — Django сам это обрабатывает.
-    # created_at: используйте встроенное date_joined (timestamp авто-создания).
-
-    ROLE_CHOICES = [
-        ('worker', 'Worker'),
-        ('employer', 'Employer'),
-    ]
-    role = models.CharField(max_length=10, choices=ROLE_CHOICES, default='worker')  # Enum как choices в CharField
-    age = models.PositiveIntegerField(null=True, blank=True)  # Возраст, с валидацией на положительное
-    contact = models.CharField(max_length=255, null=True, blank=True)  # Контакт (телефон, ссылка и т.д.)
-
-    class Meta:
-        verbose_name = 'User'
-        verbose_name_plural = 'Users'
-
-    def __str__(self):
-        return self.username
-
-
-class Resume(models.Model):
-    user = models.ForeignKey(
-        User,
-        on_delete=models.CASCADE,
-        limit_choices_to={'role': 'worker'},
-        related_name='resumes'
-    )
-    title = models.CharField(max_length=255)
-    created_at = models.DateTimeField(auto_now_add=True)
-
-    class Meta:
-        verbose_name = 'Resume'
-        verbose_name_plural = 'Resumes'
-
-    def __str__(self):
-        return f"{self.user.username} - {self.title}"
-
-
-class Vacancy(models.Model):
     employer = models.ForeignKey(
         User,
         on_delete=models.CASCADE,
         limit_choices_to={'role': 'employer'},
-        related_name='vacancies'
+        related_name='vacancy'
     )
     title = models.CharField(max_length=255)
     description = models.TextField(blank=True, null=True)
+    context = models.TextField(blank=True, null=True)  # Поле контекста, не должно отображаться для работника
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     is_active = models.BooleanField(default=True)
@@ -155,10 +99,11 @@ class VacancyResponse(models.Model):
         on_delete=models.CASCADE,
         related_name='responses'
     )
-    resume = models.ForeignKey(
-        Resume,
+    worker = models.ForeignKey(
+        User,
+        limit_choices_to={'role': 'worker'},
         on_delete=models.CASCADE,
-        related_name='responses'
+        related_name='responses_employer'
     )
     status = models.CharField(max_length=10, choices=STATUS_CHOICES, default='sent')
     contact_data = JSONField(blank=True, null=True)
