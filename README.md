@@ -6,7 +6,7 @@ touch .env
 
 # Создание миграций вручную
 ```bash
-python3 manage.py makemigration
+python3 manage.py makemigrations
 python3 manage.py migrate
 ```
 
