@@ -6,15 +6,13 @@ from .forms import VacancyForm
 logger = logging.getLogger(__name__)
 # Create your views here.
 
-def employer_home(request):
-    vacancies = Vacancy.objects.all()
-    for vacancy in vacancies:
-        logger.info(f"Vacancy found: {vacancy.title}")
-    return render(request, 'home.html', {'title': 'Employer Dashboard', 'vacancies': vacancies})
+async def employer_home(request):
+    return render(request, 'home.html')
 
 def add_vacancy(request):
     if request.method == 'GET':
-        return render(request, 'add_vacancy.html', {'form': VacancyForm()})
+        vacancies = Vacancy.objects.all()
+        return render(request, 'add_vacancy.html', {'form': VacancyForm(), 'vacancies': vacancies})
     if request.method == 'POST':
         form = VacancyForm(request.POST)
         if form.is_valid():
@@ -31,3 +29,4 @@ def add_vacancy(request):
                 logger.info(f"создана вакансия: {res.title}")
             except Exception as e:
                 logger.error(f"Error saving vacancy: {e}")
+            return render(request, 'home.html')

@@ -6,7 +6,14 @@
 <body>
     <h1>Add vacancy</h1>
     <p>Welcome to the Employer Dashboard!</p>
+    <p>Вакансии которые уже существуют:</p>
+    <ul>
+        {% for vacancy in vacancies %}
+            <li>{{ vacancy.title }}</li>
+        {% endfor %}
+    </ul>
     <form method="post">
+        {% csrf_token %}
         <label for="title">Job Title:</label>
         <input type="text" id="title" name="title" required>
         <br>

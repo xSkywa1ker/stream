@@ -6,7 +6,9 @@ services:
     env_file:
       - .env
     ports:
-    - "${DJANGO_PORT}:8000"
+    - "${DJANGO_PORT}:${GUNICORN_PORT}"
+    volumes:
+      - ./stream:/code/stream
     networks:
       - backend_network
     depends_on:
