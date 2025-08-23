@@ -6,5 +6,10 @@
 <body>
     <h1>Employer Home!</h1>
     <p>Welcome to the Employer Dashboard!</p>
+    <ul>
+        {% for vacancy in vacancies %}
+            <li>{{ vacancy.title }}</li>
+        {% endfor %}
+    </ul>
 </body>
 </html>

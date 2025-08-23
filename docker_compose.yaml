@@ -1,0 +1,38 @@
+services:
+  stream:
+    build: 
+      context: .
+      dockerfile: Dockerfile.stream
+    env_file:
+      - .env
+    ports:
+    - "${DJANGO_PORT}:8000"
+    networks:
+      - backend_network
+    depends_on:
+      - postgres
+    restart: unless-stopped
+
+  postgres:
+    image: postgres:latest
+    env_file:
+      - .env
+    container_name: postgres_db
+    environment:
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_DB=${POSTGRES_DB}
+    ports:
+      - "${POSTGRES_PORT}:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data/
+    networks:
+      - backend_network
+    restart: unless-stopped
+
+networks:
+  backend_network:
+    driver: bridge
+volumes:
+  postgres_data:
+    driver: local
