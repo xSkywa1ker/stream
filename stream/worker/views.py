@@ -4,4 +4,4 @@ from .models import Resume
 # Create your views here.
  
 def worker_home(request):
-    return render(request, 'home.html', {'title': 'Worker Dashboard'}) 
+    return render(request, 'home_worker.html', {'title': 'Worker Dashboard'}) 

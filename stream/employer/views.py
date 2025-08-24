@@ -1,7 +1,10 @@
-from django.shortcuts import render
+from django.shortcuts import render, redirect
+from django.contrib.auth import authenticate, login, logout
+from django.contrib.auth.forms import AuthenticationForm
+from django.contrib import messages
 from employer.models.vacancy import Vacancy
 import logging
-from .forms import VacancyForm
+from .forms import VacancyForm, RegisterForm
 
 logger = logging.getLogger(__name__)
 # Create your views here.
@@ -30,3 +33,59 @@ def add_vacancy(request):
             except Exception as e:
                 logger.error(f"Error saving vacancy: {e}")
             return render(request, 'home.html')
+        
+def login_view(request):
+    if request.user.is_authenticated:
+        # Если пользователь уже авторизован, перенаправляем в зависимости от роли
+        if request.user.role == 'worker':
+            return redirect('worker:home')        # используем пространство имен worker
+        elif request.user.role == 'employer':
+            return redirect('employer:home')      # используем пространство имен employer
+
+    if request.method == 'POST':
+        form = AuthenticationForm(request, data=request.POST)
+        if form.is_valid():
+            username = form.cleaned_data.get('username')
+            password = form.cleaned_data.get('password')
+            user = authenticate(request, username=username, password=password)
+            if user is not None:
+                login(request, user)
+                logger.info(f"Пользователь {username} вошел в систему с ролью {user.role}")
+                # Перенаправление в зависимости от роли
+                if user.role == 'worker':
+                    return redirect('worker:home')
+                elif user.role == 'employer':
+                    return redirect('employer:home')
+            else:
+                messages.error(request, "Неверное имя пользователя или пароль.")
+        else:
+            messages.error(request, "Пожалуйста, исправьте ошибки в форме.")
+    else:
+        form = AuthenticationForm()
+    
+    return render(request, 'login.html', {'form': form})
+
+def logout_view(request):
+    logger.info(f"Пользователь {request.user.username} вышел из системы")
+    logout(request)
+    messages.success(request, "Вы успешно вышли из системы.")
+    return redirect('employer:login')
+
+def register_view(request):
+    if request.method == 'POST':
+        form = RegisterForm(request.POST)
+        if form.is_valid():
+            user = form.save(commit=False)
+            user.set_password(form.cleaned_data['password'])
+            user.save()
+            login(request, user)
+            logger.info(f"Зарегистрирован пользователь {user.username} с ролью {user.role}")
+            if user.role == 'worker':
+                return redirect('worker:home')
+            elif user.role == 'employer':
+                return redirect('employer:home')
+        else:
+            messages.error(request, "Пожалуйста, исправьте ошибки в форме.")
+    else:
+        form = RegisterForm()
+    return render(request, 'register.html', {'form': form})
