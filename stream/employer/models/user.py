@@ -12,6 +12,7 @@ class User(AbstractUser):
         ('worker', 'Worker'),
         ('employer', 'Employer'),
     ]
+    #username = models.CharField(max_length=150, unique=False)  # Убрали уникальность
     role = models.CharField(max_length=10, choices=ROLE_CHOICES, default='worker')  # Enum как choices в CharField
     age = models.PositiveIntegerField(null=True, blank=True)  # Возраст, с валидацией на положительное
     contact = models.CharField(max_length=255, null=True, blank=True)  # Контакт (телефон, ссылка и т.д.)
