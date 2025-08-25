@@ -18,6 +18,7 @@ from django.contrib import admin
 from django.urls import path, include
 
 urlpatterns = [
+    path('accounts/', include('allauth.urls')),
     path('admin/', admin.site.urls),
     path('employer/', include('employer.urls', namespace='employer')),
     path('worker/', include('worker.urls', namespace='worker')),

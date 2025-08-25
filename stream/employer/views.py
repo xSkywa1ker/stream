@@ -35,27 +35,23 @@ def add_vacancy(request):
             return render(request, 'home.html')
         
 def login_view(request):
-    if request.user.is_authenticated:
-        # Если пользователь уже авторизован, перенаправляем в зависимости от роли
-        if request.user.role == 'worker':
-            return redirect('worker:home')        # используем пространство имен worker
-        elif request.user.role == 'employer':
-            return redirect('employer:home')      # используем пространство имен employer
+    # if request.user.is_authenticated:   # Если пользователь уже авторизован, перенаправляем в зависимости от роли
+    #     if request.user.role == 'worker':
+    #         return redirect('worker:home')        # используем пространство имен worker
+    #     elif request.user.role == 'employer':
+    #         return redirect('employer:home')      # используем пространство имен employer
 
     if request.method == 'POST':
-        form = AuthenticationForm(request, data=request.POST)
+        form = AuthenticationForm(request, data=request.POST)   # Стандартная форма, принимающая и проверяющая валидность username и password
         if form.is_valid():
             username = form.cleaned_data.get('username')
             password = form.cleaned_data.get('password')
-            user = authenticate(request, username=username, password=password)
+            user = authenticate(request, username=username, password=password)  # Проверяем, существует ли пользователь с такими данными (return User or None)
             if user is not None:
-                login(request, user)
-                logger.info(f"Пользователь {username} вошел в систему с ролью {user.role}")
+                login(request, user, backend='django.contrib.auth.backends.ModelBackend')
+                #logger.info(f"Пользователь {username} вошел в систему с ролью {user.role}")
                 # Перенаправление в зависимости от роли
-                if user.role == 'worker':
-                    return redirect('worker:home')
-                elif user.role == 'employer':
-                    return redirect('employer:home')
+                return redirect('employer:home')
             else:
                 messages.error(request, "Неверное имя пользователя или пароль.")
         else:
@@ -75,15 +71,12 @@ def register_view(request):
     if request.method == 'POST':
         form = RegisterForm(request.POST)
         if form.is_valid():
-            user = form.save(commit=False)
-            user.set_password(form.cleaned_data['password'])
-            user.save()
-            login(request, user)
-            logger.info(f"Зарегистрирован пользователь {user.username} с ролью {user.role}")
-            if user.role == 'worker':
-                return redirect('worker:home')
-            elif user.role == 'employer':
-                return redirect('employer:home')
+            user = form.save(commit=False) # Создаем объект User, но не сохраняем в БД сразу
+            user.set_password(form.cleaned_data['password']) # Хэшируем пароль
+            user.save() # Сохраняем пользователя в БД
+            login(request, user, backend='django.contrib.auth.backends.ModelBackend') # Автоматически логиним пользователя после регистрации
+            #logger.info(f"Зарегистрирован пользователь {user.username} с ролью {user.role}")
+            return redirect('employer:home')
         else:
             messages.error(request, "Пожалуйста, исправьте ошибки в форме.")
     else:

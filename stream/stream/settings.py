@@ -26,7 +26,7 @@ SECRET_KEY = 'django-insecure-1vfts!9ozaf3=o8kvxb!h60jw2vqx2&_gw)co#*-hbjk5!34fm
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = True
 
-ALLOWED_HOSTS = []
+ALLOWED_HOSTS = ['*']
 
 
 # Application definition
@@ -40,6 +40,16 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     'employer',
     'worker',
+    'allauth',
+    'allauth.account',
+    'allauth.socialaccount',
+    'allauth.socialaccount.providers.google',  # Для Google
+
+]
+
+AUTHENTICATION_BACKENDS = [
+    'django.contrib.auth.backends.ModelBackend',
+    'allauth.account.auth_backends.AuthenticationBackend',
 ]
 
 AUTH_USER_MODEL = 'employer.User'
@@ -52,6 +62,7 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'allauth.account.middleware.AccountMiddleware',
 ]
 
 ROOT_URLCONF = 'stream.urls'
@@ -71,6 +82,22 @@ TEMPLATES = [
         },
     },
 ]
+
+SOCIALACCOUNT_PROVIDERS = {
+    'google': {
+        'APP': {
+            'client_id': config('GOOGLE_CLIENT_ID'),
+            'secret': config('GOOGLE_CLIENT_SECRET'),
+        },
+        'SCOPE': ['profile', 'email'],  # Что запрашивать
+        'AUTH_PARAMS': {'access_type': 'online'},
+        'METHOD': 'oauth2',  # Используем OAuth2
+        'VERIFIED_EMAIL': True,  # Не требовать верификацию email
+    }
+}
+
+SOCIALACCOUNT_LOGIN_ON_GET = True  # Автоматический вход после OAuth
+LOGIN_REDIRECT_URL = 'employer:home'  # Перенаправление после логина
 
 WSGI_APPLICATION = 'stream.wsgi.application'
 

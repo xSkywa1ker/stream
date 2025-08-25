@@ -14,15 +14,10 @@ class VacancyForm(forms.Form):
 class RegisterForm(forms.ModelForm):
     password = forms.CharField(widget=forms.PasswordInput, label='Пароль')
     confirm_password = forms.CharField(widget=forms.PasswordInput, label='Подтвердите пароль')
-    role = forms.ChoiceField(
-            choices=User.ROLE_CHOICES,
-            widget=forms.RadioSelect,
-            label='Роль',
-            initial='worker'
-        )
+    
     class Meta:
         model = User
-        fields = ['username', 'email', 'role', 'age', 'contact']
+        fields = ['username', 'email', 'age', 'telephone']
 
     def clean(self):
         cleaned_data = super().clean()
