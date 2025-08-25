@@ -12,7 +12,23 @@ class User(AbstractUser):
         ('worker', 'Worker'),
         ('employer', 'Employer'),
     ]
-    #username = models.CharField(max_length=150, unique=False)  # Убрали уникальность
-    role = models.CharField(max_length=10, choices=ROLE_CHOICES, default='worker')  # Enum как choices в CharField
     age = models.PositiveIntegerField(null=True, blank=True)  # Возраст, с валидацией на положительное
-    contact = models.CharField(max_length=255, null=True, blank=True)  # Контакт (телефон, ссылка и т.д.)
+    telephone = models.CharField(max_length=255, null=True, blank=True)  # Контакт (телефон, ссылка и т.д.)
+
+
+class UserRoles(models.Model):
+    user = models.ForeignKey(
+        User,
+        on_delete=models.CASCADE,
+        related_name='user_roles',
+    )
+    is_worker = models.BooleanField(default=True)
+    is_employer = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+    
+    class Meta:
+        verbose_name = 'UserRole'
+        verbose_name_plural = 'UserRoles'
+
+    def __str__(self):
+        return f"{self.user.username} - Worker: {self.is_worker}, Employer: {self.is_employer}"
