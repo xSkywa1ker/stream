@@ -4,10 +4,19 @@ touch .env
 ```
 Перед тем как включать 
 
+# Запуск проекта
+```bash
+docker compose -f docker_compose.yaml up --build
+```
+
 # Создание миграций вручную
 ```bash
-python3 manage.py makemigrations
-python3 manage.py migrate
+python3 stream/manage.py makemigrations
+python3 stream/manage.py migrate
+```
+# Вход в админ панель django
+```request
+http://127.0.0.1:5000/admin
 ```
 
 ## Запуск контейнера postgres отдельно

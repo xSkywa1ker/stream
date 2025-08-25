@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Register</title>
+    <style>
+        body { font-family: Arial, sans-serif; max-width: 400px; margin: 50px auto; }
+        .error { color: red; }
+        .form-group { margin-bottom: 15px; }
+        label { display: block; margin-bottom: 5px; }
+        input, button { width: 100%; padding: 8px; }
+        button { background-color: #007bff; color: white; border: none; cursor: pointer; }
+        button:hover { background-color: #0056b3; }
+    </style>
+</head>
+<body>
+    <h1>Register</h1>
+    
+    {% if form.errors %}
+        <p class="error">Пожалуйста, исправьте следующие ошибки:</p>
+        <ul>
+            {% for field in form %}
+                {% for error in field.errors %}
+                    <li>{{ field.label }}: {{ error }}</li>
+                {% endfor %}
+            {% endfor %}
+            {% for error in form.non_field_errors %}
+                <li>{{ error }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+    
+    <form method="post">
+        {% csrf_token %}
+        <div class="form-group">
+            <label for="username">Имя пользователя:</label>
+            <input type="text" id="username" name="username" required>
+        </div>
+        <div class="form-group">
+            <label for="email">Email:</label>
+            <input type="email" id="email" name="email" required>
+        </div>
+        <div class="form-group">
+            <label>Роль:</label>
+            <div class="radio-group">
+                <label><input type="radio" name="role" value="worker" {% if form.role.initial == 'worker' %}checked{% endif %}> Работник</label>
+                <label><input type="radio" name="role" value="employer"> Работодатель</label>
+            </div>
+        </div>
+        <div class="form-group">
+            <label for="age">Возраст:</label>
+            <input type="number" id="age" name="age">
+        </div>
+        <div class="form-group">
+            <label for="contact">Контакт:</label>
+            <input type="text" id="contact" name="contact">
+        </div>
+        <div class="form-group">
+            <label for="password">Пароль:</label>
+            <input type="password" id="password" name="password" required>
+        </div>
+        <div class="form-group">
+            <label for="confirm_password">Подтвердите пароль:</label>
+            <input type="password" id="confirm_password" name="confirm_password" required>
+        </div>
+        <button type="submit">Зарегистрироваться</button>
+    </form>
+    {% load socialaccount %}
+    <div class="form-group">
+        <a href="{% provider_login_url 'google' %}" class="google-btn">Войти через Google</a>
+    </div>
+    <p>Уже есть аккаунт? <a href="{% url 'employer:login' %}">Войти</a></p>
+</body>
+</html>
