@@ -37,5 +37,12 @@
         </div>
         <button type="submit">Войти</button>
     </form>
+
+    {% load socialaccount %}
+    <div class="form-group">
+        <a href="{% provider_login_url 'google' %}" class="google-btn">Войти через Google</a>
+    </div>
+    
+    <p>Нет аккаунта? <a href="{% url 'employer:register' %}">Зарегистрироваться</a></p>
 </body>
 </html>
